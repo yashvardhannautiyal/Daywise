@@ -10,6 +10,13 @@ const userSchema = new mongoose.Schema(
             lowercase: true,
             trim: true,
         },
+        email:{
+            type: String,
+            required: true,
+            unique: true,
+            lowercase: true,
+            trim: true,
+        },
         password:{
             type: String,
             required: true,
@@ -46,13 +53,11 @@ const userSchema = new mongoose.Schema(
 
 
 // bcrypt.hash(originalPassword, salt) : replaces the original password with the generated hash. 
-// - next(): tells Mongoose to continue saving.  
-userSchema.pre("save", async function(next){
-    if(!this.isModified("password")) return next();
+userSchema.pre("save", async function(){
+    if(!this.isModified("password")) return;
 
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);
-    next();
 });
 
 
@@ -66,8 +71,8 @@ userSchema.pre("save", async function(next){
 // this.password: Hashed password stored in the database.
 
 // It returns a Promise that resolves to: true(if password match), false(if does not match) 
-userSchema.methods.matchPassword = function (plain){
-    return bcrypt.compare(plain, this.password);
+userSchema.methods.matchPassword = function (enteredPass){
+    return bcrypt.compare(enteredPass, this.password);
 }
 
 

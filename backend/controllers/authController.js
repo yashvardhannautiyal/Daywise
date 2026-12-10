@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import UserModel from "../models/UserModel";
+import UserModel from "../models/UserModel.js";
 
 const signToken = (id) =>{
     return jwt.sign({id}, process.env.JWT_SECRET, {
