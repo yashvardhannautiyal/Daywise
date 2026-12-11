@@ -1,5 +1,5 @@
-import HabitModel from "../models/HabitModel";
-import HabitLogModel from "../models/HabitLogModel";
+import HabitModel from "../models/HabitModel.js";
+import HabitLogModel from "../models/HabitLogModel.js";
 
 export const getHabits = async(req, res) =>{
     try{
@@ -10,7 +10,7 @@ export const getHabits = async(req, res) =>{
             filter.isArchived = false;
         }
 
-        const habits = await Habit.find(filter).sort({order: 1, createdAt: 1});
+        const habits = await HabitModel.find(filter).sort({order: 1, createdAt: 1});
 
         res.json(habits);
     }
@@ -18,3 +18,156 @@ export const getHabits = async(req, res) =>{
         res.status(500).json({message: err.message});
     }
 }
+
+
+
+export const createHabit = async(req, res) =>{
+    try{
+        const{
+            name,
+            description,
+            category,
+            frequency,
+            targetDays,
+            color,
+            icon
+        } = req.body; //extract all the fields from body request
+
+        if(!name){//valid habit name is there
+            return res.status(400).json({message: "Habit name is required"});
+        }
+        
+        //count the existing user habits
+        const count = await HabitModel.countDocuments({userId: req.user._id});
+        const habit = await HabitModel.create({
+            userId: req.user._id,
+            name,
+            description,
+            category,
+            frequency,
+            targetDays,
+            color,
+            icon,
+            order: count,
+        });
+
+        res.status(201).json(habit);
+    }
+    catch(err){
+        res.status(500).json({message: err.message});
+    }
+};
+
+
+
+export const updateHabit = async(req, res) =>{
+    try{
+        const habit = await HabitModel.findOne({
+            _id: req.params.id,
+            userId: req.user._id,
+        });
+
+        if(!habit){
+            return res.status(404).json({message: "Habit not found"});
+        }
+
+        const fields = [
+            "name",
+            "description",
+            "category",
+            "frequency",
+            "targetDays",
+            "color",
+            "icon",
+            "order", 
+        ];
+
+        for(const f of fields){
+            if(req.body[f] !== undefined){
+                habit[f] = req.body[f];
+            }
+        }
+
+        await habit.save();
+        res.json(habit);
+    }
+    catch(err){
+        res.status(500).json({message: err.message});
+    }
+};
+
+
+export const deleteHabit = async(req, res) =>{
+    try{
+        const habit = await HabitModel.findOneAndDelete({
+            _id: req.params.id,
+            userId: req.user._id,
+        });
+
+        if(!habit){
+            return res.status(404).json({message: "Habit not found"});
+        }
+
+        await HabitLogModel.deleteMany({
+            habitId: habit._id,
+            userId: req.user._id
+        });
+
+        res.json({message: "Habit deleted"});
+    }
+    catch(err){
+        res.json(500).json({message: err.message});
+    }
+};
+
+
+
+
+//used for archive and unarchive the habit
+export const archiveHabit = async(req, res) =>{
+    try{
+        const habit = await HabitModel.findOneAndDelete({
+            _id: req.params.id,
+            userId: req.user._id,
+        });
+
+        if(!habit){
+            return res.status(404).json({message: "Habit not found"});
+        }
+
+        HabitModel.isArchived = !HabitModel.isArchived;
+
+        await HabitModel.save();
+
+        res.json(habit);
+    }
+    catch(err){
+        res.status(500).json({message: err.message});
+    }
+};
+
+
+
+export const reorderHabit = async(req, res) =>{
+    try{
+        const {order} = req.body; //array of habit ids
+
+        if(!Array.isArray(order)){
+            return res.status(400).json({message: "order must be an array"});
+        }
+
+        await Promise.all(
+            order.map((id, idx) =>
+                HabitModel.updateOne(
+                    {_id: id, userId: req.user._id},
+                    { $set: {order: idx}}
+                )
+            )
+        );
+
+        res.json({message: "Recorded"});
+    }
+    catch(err){
+        res.status(500).json({message: err.message});
+    }
+};
