@@ -126,7 +126,7 @@ export const deleteHabit = async(req, res) =>{
 //used for archive and unarchive the habit
 export const archiveHabit = async(req, res) =>{
     try{
-        const habit = await HabitModel.findOneAndDelete({
+        const habit = await HabitModel.findOne({
             _id: req.params.id,
             userId: req.user._id,
         });
@@ -135,9 +135,9 @@ export const archiveHabit = async(req, res) =>{
             return res.status(404).json({message: "Habit not found"});
         }
 
-        HabitModel.isArchived = !HabitModel.isArchived;
+        habit.isArchived = !habit.isArchived;
 
-        await HabitModel.save();
+        await habit.save();
 
         res.json(habit);
     }

@@ -33,7 +33,7 @@ habitLogSchema.index(
         habitId: 1,
         completedDate: 1
     },
-    {unique: ture}
+    {unique: true}
 );
 
 

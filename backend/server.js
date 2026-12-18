@@ -5,6 +5,7 @@ import { connectDB } from "./config/db.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 import authRoutes from "./routes/authRoutes.js";
+import habitRoutes from "./routes/habitRoutes.js";
 
 //express app
 const app = express();
@@ -81,8 +82,9 @@ app.get("/api/health", (req, res) =>{
 });
 
 
-//all api aoutes are prefixed with /api/auth
+//all api aoutes are prefixed with /api/auth |  /api/habit
 app.use("/api/auth", authRoutes);
+app.use("/api/habit", habitRoutes);
 
 
 app.use(notFound);
