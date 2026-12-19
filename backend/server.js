@@ -6,6 +6,7 @@ import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 import authRoutes from "./routes/authRoutes.js";
 import habitRoutes from "./routes/habitRoutes.js";
+import logRoutes from "./routes/logRoutes.js";
 
 //express app
 const app = express();
@@ -82,9 +83,14 @@ app.get("/api/health", (req, res) =>{
 });
 
 
-//all api aoutes are prefixed with /api/auth |  /api/habit
+//all api aoutes are prefixed with /api/auth
 app.use("/api/auth", authRoutes);
+
+//all habit routes are prefixed with /api/habit
 app.use("/api/habit", habitRoutes);
+
+//all log routes are prefixed with /api/logs
+app.use("/api/logs", logRoutes);
 
 
 app.use(notFound);
