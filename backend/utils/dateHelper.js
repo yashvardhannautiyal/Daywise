@@ -26,7 +26,7 @@ export const currWeekKeys = () => {
   return eachDayOfInterval({ start, end }).map(toDateKey);
 };
 
-export const lastNDays = () => {
+export const lastNDays = (n) => {
   const end = new Date();
   const start = subDays(end, n - 1);
   return eachDayOfInterval({ start, end }).map(toDateKey);
@@ -57,7 +57,7 @@ export const calcStreak = (sortedDateKeys) => {
     }
   }
 
-  
+
   const sortedAsc = [...sortedDateKeys].sort();
   let longest = 0;
   let run = 0;
